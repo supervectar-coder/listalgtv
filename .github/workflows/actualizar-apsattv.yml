@@ -1,0 +1,36 @@
+name: Actualizar lista APSATTV
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Descargar y validar lista APSATTV
+        run: python actualizar_apsattv.py
+
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add eslg.m3u actualizacion.txt
+          if git diff --cached --quiet; then
+            echo "La lista no ha cambiado."
+          else
+            git commit -m "Actualizar lista APSATTV"
+            git push
+          fi
